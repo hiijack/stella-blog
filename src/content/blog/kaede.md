@@ -20,7 +20,4 @@ heroImage: ../../assets/blog/kaede-min.jpg
 #### 活动时间
 2026/12/04 ~ 2026/12/22
 
-> 来源：《星塔旅人》bilibili官方账号
-
-#### 原文链接
-- [百花缭乱，甜酿飘香](https://www.bilibili.com/opus/1276795854026440713)
+> 来源《星塔旅人》bilibili官方账号：[百花缭乱，甜酿飘香](https://www.bilibili.com/opus/1276795854026440713)

@@ -113,7 +113,7 @@ const posts = (await getCollection('blog')).sort(
 										<Image
 											class="post-image"
 											src={post.data.heroImage}
-											alt=""
+											alt={post.data.title}
 											widths={[240, 480, 720, 960]}
 											sizes="(max-width: 720px) calc(100vw - 2em), 240px"
 											format="webp"
