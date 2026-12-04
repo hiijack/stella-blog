@@ -12,15 +12,16 @@
 		"publish": true
 	},
 	"dependencies": {
-		"@astrojs/cloudflare": "12.6.12",
-		"@astrojs/mdx": "4.3.13",
-		"@astrojs/rss": "4.0.14",
-		"@astrojs/sitemap": "3.6.1",
-		"astro": "5.16.9",
+		"@astrojs/cloudflare": "14.4.10",
+		"@astrojs/mdx": "8.1.6",
+		"@astrojs/rss": "4.0.20",
+		"@astrojs/sitemap": "3.7.7",
+		"astro": "7.4.14",
 		"typescript": "5.9.3"
 	},
 	"devDependencies": {
-		"wrangler": "4.136.1"
+		"sharp": "^0.35.6",
+		"wrangler": "4.170.0"
 	},
 	"engines": {
 		"node": ">=22"
