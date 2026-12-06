@@ -1,13 +1,22 @@
 ---
+import type { Locale } from '../i18n/config';
+import { getMessages } from '../i18n/messages';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale);
 const today = new Date();
 ---
 
 <footer>
 	&copy; {today.getFullYear()} hiijack
-	<div>引用内容版权归原出处所有</div>
+	<div>{messages.quotedContentNotice}</div>
 	<div class="social-links">
 		<a href="https://github.com/hiijack/stella-blog" target="_blank">
-			<span class="sr-only">Go to Stella Blog's GitHub repo</span>
+			<span class="sr-only">{messages.githubRepository}</span>
 			<svg viewBox="0 0 16 16" aria-hidden="true" width="32" height="32" astro-icon="social/github"
 				><path
 					fill="currentColor"

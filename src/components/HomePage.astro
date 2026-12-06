@@ -1,0 +1,45 @@
+---
+import { getLocalePaths, type Locale } from '../i18n/config';
+import { getMessages } from '../i18n/messages';
+import { getLatestBlogPost } from '../lib/blog';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import BlogPostPage from './BlogPostPage.astro';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+const latestPost = await getLatestBlogPost(locale);
+const localePaths = getLocalePaths('/');
+---
+
+{
+	latestPost ? (
+		<BlogPostPage post={latestPost} />
+	) : (
+		<SiteLayout
+			locale={locale}
+			title={messages.siteTitle}
+			description={messages.siteDescription}
+			canonicalPath={localePaths[locale]}
+			alternatePaths={localePaths}
+			languagePaths={localePaths}
+		>
+			<main>
+				<div class="empty-state">
+					<h1>{messages.noPostsTitle}</h1>
+					<p>{messages.noPostsDescription}</p>
+				</div>
+			</main>
+		</SiteLayout>
+	)
+}
+
+<style>
+	.empty-state {
+		padding: 4rem 0;
+		text-align: center;
+	}
+</style>

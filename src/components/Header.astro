@@ -1,20 +1,58 @@
 ---
 import HeaderLink from './HeaderLink.astro';
-import { SITE_TITLE } from '../consts';
+import {
+	type Locale,
+	localizePath,
+	stripLocaleFromPath,
+} from '../i18n/config';
+import { getMessages } from '../i18n/messages';
+
+interface Props {
+	locale: Locale;
+	languagePaths?: Partial<Record<Locale, string>>;
+}
+
+const { locale, languagePaths } = Astro.props;
+const messages = getMessages(locale);
+const currentPath = stripLocaleFromPath(locale, Astro.url.pathname);
+const targetLocale: Locale = locale === 'zh' ? 'en' : 'zh';
+const languageHref =
+	languagePaths?.[targetLocale] ?? localizePath(targetLocale, currentPath);
+const navItems = [
+	{
+		href: localizePath(locale, '/'),
+		label: messages.navHome,
+		active: currentPath === '/',
+	},
+	{
+		href: localizePath(locale, '/blog/'),
+		label: messages.navBlog,
+		active: currentPath.startsWith('/blog'),
+	},
+	{
+		href: localizePath(locale, '/about/'),
+		label: messages.navAbout,
+		active: currentPath.startsWith('/about'),
+	},
+];
 ---
 
 <header>
 	<nav>
-		<h2><a href="/">{SITE_TITLE}</a></h2>
+		<h2><a href={localizePath(locale, '/')}>{messages.siteTitle}</a></h2>
 		<div class="internal-links">
-			<HeaderLink href="/">首页</HeaderLink>
-			<HeaderLink href="/blog">帖子</HeaderLink>
-			<HeaderLink href="/about">关于</HeaderLink>
+			{
+				navItems.map((item) => (
+					<HeaderLink href={item.href} active={item.active}>
+						{item.label}
+					</HeaderLink>
+				))
+			}
 		</div>
 		<div class="nav-actions">
 			<div class="social-links">
 				<a href="https://github.com/hiijack/stella-blog" target="_blank">
-					<span class="sr-only">Go to Stella Blog's GitHub repo</span>
+					<span class="sr-only">{messages.githubRepository}</span>
 					<svg viewBox="0 0 16 16" aria-hidden="true" width="32" height="32"
 						><path
 							fill="currentColor"
@@ -24,10 +62,19 @@ import { SITE_TITLE } from '../consts';
 				</a>
 			</div>
 			<button
+				class="language-switch"
+				lang={targetLocale === 'zh' ? 'zh-CN' : 'en'}
+				aria-label={`${messages.languageSwitch}: ${targetLocale === 'zh' ? '中文' : 'EN'}`}
+			>
+				<a style="border:none;" href={languageHref} hreflang={targetLocale === 'zh' ? 'zh-CN' : 'en'}>{targetLocale === 'zh' ? '中文' : 'EN'}</a>
+			</button>
+			<button
 				class="theme-toggle"
 				type="button"
 				data-theme-toggle
-				aria-label="Switch to dark theme"
+				data-switch-to-dark={messages.switchToDarkTheme}
+				data-switch-to-light={messages.switchToLightTheme}
+				aria-label={messages.switchToDarkTheme}
 				aria-pressed="false"
 			>
 				<svg
@@ -110,6 +157,22 @@ import { SITE_TITLE } from '../consts';
 	.social-links a {
 		display: flex;
 	}
+	.language-switch {
+		width: 40px;
+		height: 40px;
+		padding: 0;
+		border: 1px solid rgb(var(--gray-light));
+		border-radius: 999px;
+		background: transparent;
+		font-size: 12px;
+	}
+	.language-switch:hover {
+		background: rgba(var(--gray-light), 50%);
+	}
+	.language-switch:focus-visible {
+		outline: 3px solid rgba(var(--accent-rgb), 35%);
+		outline-offset: 2px;
+	}
 	.theme-toggle {
 		display: grid;
 		flex: none;
@@ -127,7 +190,6 @@ import { SITE_TITLE } from '../consts';
 			border-color 0.2s ease;
 	}
 	.theme-toggle:hover {
-		border-color: rgb(var(--gray));
 		background: rgba(var(--gray-light), 50%);
 	}
 	.theme-toggle:focus-visible {
@@ -150,12 +212,18 @@ import { SITE_TITLE } from '../consts';
 		header {
 			padding: 0 0.5em;
 		}
+		nav {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
 		h2 {
-			font-size: 0.9em;
+			display: none;
 		}
 		nav a {
 			padding-right: 0.35em;
 			padding-left: 0.35em;
+		}
+		.internal-links {
+			justify-self: start;
 		}
 		.social-links {
 			display: none;
@@ -190,7 +258,12 @@ import { SITE_TITLE } from '../consts';
 
 		toggle.dataset.theme = activeTheme;
 		toggle.setAttribute('aria-pressed', String(activeTheme === 'dark'));
-		toggle.setAttribute('aria-label', `Switch to ${nextTheme} theme`);
+		toggle.setAttribute(
+			'aria-label',
+			nextTheme === 'dark'
+				? (toggle.dataset.switchToDark ?? '')
+				: (toggle.dataset.switchToLight ?? ''),
+		);
 	}
 
 	toggle?.addEventListener('click', () => {

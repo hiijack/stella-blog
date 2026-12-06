@@ -3,17 +3,39 @@
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css';
 import defaultImage from '../assets/blog/kaede-min.jpg';
+import {
+	DEFAULT_LOCALE,
+	LOCALES,
+	LOCALE_CONFIG,
+	type Locale,
+} from '../i18n/config';
+import { getMessages } from '../i18n/messages';
 
 interface Props {
 	title: string;
 	description: string;
+	locale: Locale;
 	image?: string;
 	canonicalPath?: string;
+	alternatePaths?: Partial<Record<Locale, string>>;
 }
 
-const { title, description, image = defaultImage.src, canonicalPath } = Astro.props;
+const {
+	title,
+	description,
+	locale,
+	image = defaultImage.src,
+	canonicalPath,
+	alternatePaths,
+} = Astro.props;
 
-const canonicalURL = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
+const messages = getMessages(locale);
+const localeConfig = LOCALE_CONFIG[locale];
+const absoluteUrl = (path: string) => new URL(path, Astro.site ?? Astro.url);
+const canonicalURL = absoluteUrl(canonicalPath ?? Astro.url.pathname);
+const absoluteImageURL = absoluteUrl(image);
+const defaultAlternatePath =
+	alternatePaths?.[DEFAULT_LOCALE] ?? alternatePaths?.[locale];
 ---
 
 <!-- Global Metadata -->
@@ -39,22 +61,51 @@ const canonicalURL = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
-
+{
+	LOCALES.map((alternateLocale) => {
+		const path = alternatePaths?.[alternateLocale];
+		return path ? (
+			<link
+				rel="alternate"
+				hreflang={LOCALE_CONFIG[alternateLocale].htmlLang}
+				href={absoluteUrl(path)}
+			/>
+		) : null;
+	})
+}
+{
+	defaultAlternatePath && (
+		<link rel="alternate" hreflang="x-default" href={absoluteUrl(defaultAlternatePath)} />
+	)
+}
 <!-- Primary Meta Tags -->
 <title>{title}</title>
 <meta name="title" content={title} />
 <meta name="description" content={description} />
+<meta property="og:site_name" content={messages.siteTitle} />
+<meta property="og:locale" content={localeConfig.ogLocale} />
+{
+	LOCALES.filter(
+		(alternateLocale) =>
+			alternateLocale !== locale && alternatePaths?.[alternateLocale],
+	).map((alternateLocale) => (
+		<meta
+			property="og:locale:alternate"
+			content={LOCALE_CONFIG[alternateLocale].ogLocale}
+		/>
+	))
+}
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image, Astro.url)} />
+<meta property="og:image" content={absoluteImageURL} />
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:url" content={canonicalURL} />
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image, Astro.url)} />
+<meta property="twitter:image" content={absoluteImageURL} />

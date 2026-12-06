@@ -1,0 +1,152 @@
+---
+import { Image } from 'astro:assets';
+import FormattedDate from './FormattedDate.astro';
+import {
+	getLocalePaths,
+	type Locale,
+} from '../i18n/config';
+import { getMessages } from '../i18n/messages';
+import { getBlogPosts, getPostPath } from '../lib/blog';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+const posts = await getBlogPosts(locale);
+const localePaths = getLocalePaths('/blog/');
+---
+
+<SiteLayout
+	locale={locale}
+	title={`${messages.navBlog} | ${messages.siteTitle}`}
+	description={messages.siteDescription}
+	canonicalPath={localePaths[locale]}
+	alternatePaths={localePaths}
+	languagePaths={localePaths}
+>
+	<main>
+		<h1 class="page-title">{messages.navBlog}</h1>
+		{
+			posts.length ? (
+				<ul class="post-list" aria-label={messages.postListLabel}>
+					{posts.map((post) => (
+						<li>
+							<a class="post-link" href={getPostPath(post)}>
+								<div class="post-copy">
+									<h2 class="post-title">{post.data.title}</h2>
+									<p class="post-description">{post.data.description}</p>
+									<p class="post-date">
+										<FormattedDate date={post.data.pubDate} locale={locale} />
+									</p>
+								</div>
+								{post.data.heroImage && (
+									<Image
+										class="post-image"
+										src={post.data.heroImage}
+										alt={post.data.title}
+										widths={[240, 480, 720, 960]}
+										sizes="(max-width: 720px) calc(100vw - 2em), 240px"
+										format="webp"
+										quality={75}
+										loading="lazy"
+									/>
+								)}
+							</a>
+						</li>
+					))}
+				</ul>
+			) : (
+				<div class="empty-state">
+					<h2>{messages.noPostsTitle}</h2>
+					<p>{messages.noPostsDescription}</p>
+				</div>
+			)
+		}
+	</main>
+</SiteLayout>
+
+<style>
+	main {
+		width: 960px;
+	}
+	.page-title {
+		margin-bottom: 1.5rem;
+	}
+	.post-list {
+		list-style-type: none;
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid rgb(var(--gray-light));
+	}
+	.post-list li {
+		border-bottom: 1px solid rgb(var(--gray-light));
+	}
+	.post-link {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 2rem;
+		padding: 1.75rem 0;
+		color: inherit;
+		text-decoration: none;
+	}
+	.post-copy {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+	.post-title {
+		margin: 0 0 0.25rem;
+		color: rgb(var(--black));
+		line-height: 1.25;
+		transition: color 0.2s ease;
+	}
+	.post-description {
+		margin: 0;
+		color: rgb(var(--gray-dark));
+	}
+	.post-date {
+		margin: 0.5rem 0 0;
+		color: rgb(var(--gray));
+		font-size: 0.889rem;
+	}
+	:global(.post-image) {
+		flex: 0 0 240px;
+		width: 240px;
+		aspect-ratio: 2 / 1;
+		object-fit: cover;
+		transition:
+			box-shadow 0.2s ease,
+			transform 0.2s ease;
+	}
+	.post-link:hover .post-title {
+		color: rgb(var(--accent));
+	}
+	.post-link:hover :global(.post-image) {
+		box-shadow: var(--box-shadow);
+		transform: translateY(-2px);
+	}
+	.empty-state {
+		padding: 4rem 0;
+		text-align: center;
+	}
+	@media (max-width: 720px) {
+		.post-link {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 1rem;
+		}
+		:global(.post-image) {
+			flex-basis: auto;
+			width: 100%;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.post-title,
+		:global(.post-image) {
+			transition: none;
+		}
+	}
+</style>

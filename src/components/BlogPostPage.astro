@@ -1,0 +1,35 @@
+---
+import { render } from 'astro:content';
+import BlogPost from '../layouts/BlogPost.astro';
+import {
+	getPostAlternatePaths,
+	getPostLanguagePaths,
+	getPostPath,
+	type BlogPost as BlogPostEntry,
+} from '../lib/blog';
+import { stripLocaleFromPath } from '../i18n/config';
+
+interface Props {
+	post: BlogPostEntry;
+}
+
+const { post } = Astro.props;
+const fallbackPath =
+	stripLocaleFromPath(post.data.locale, Astro.url.pathname) === '/'
+		? '/'
+		: '/blog/';
+const [languagePaths, alternatePaths] = await Promise.all([
+	getPostLanguagePaths(post, fallbackPath),
+	getPostAlternatePaths(post),
+]);
+const { Content } = await render(post);
+---
+
+<BlogPost
+	{...post.data}
+	canonicalPath={getPostPath(post)}
+	alternatePaths={alternatePaths}
+	languagePaths={languagePaths}
+>
+	<Content />
+</BlogPost>

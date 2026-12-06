@@ -12,7 +12,25 @@ const isDevelopment = process.env.NODE_ENV === "development";
 // https://astro.build/config
 export default defineConfig({
 	site: "https://stella-blog.jackerlun.workers.dev",
-	integrations: [mdx(), sitemap()],
+	i18n: {
+		defaultLocale: "zh",
+		locales: ["zh", "en"],
+		routing: {
+			prefixDefaultLocale: false,
+		},
+	},
+	integrations: [
+		mdx(),
+		sitemap({
+			i18n: {
+				defaultLocale: "zh",
+				locales: {
+					zh: "zh-CN",
+					en: "en",
+				},
+			},
+		}),
+	],
 	adapter: isDevelopment
 		? undefined
 		: cloudflare({

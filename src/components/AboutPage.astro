@@ -1,0 +1,39 @@
+---
+import { getLocalePaths, type Locale } from '../i18n/config';
+import { getMessages } from '../i18n/messages';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+const localePaths = getLocalePaths('/about/');
+---
+
+<SiteLayout
+	locale={locale}
+	title={`${messages.aboutTitle} | ${messages.siteTitle}`}
+	description={messages.aboutDescription}
+	canonicalPath={localePaths[locale]}
+	alternatePaths={localePaths}
+	languagePaths={localePaths}
+>
+	<main>
+		<article class="notice">
+			<h1>{messages.aboutTitle}</h1>
+			{messages.aboutBody.map((paragraph) => <p>{paragraph}</p>)}
+		</article>
+	</main>
+</SiteLayout>
+
+<style>
+	.notice h1 {
+		margin-bottom: 1.5em;
+		text-align: center;
+	}
+	.notice p {
+		margin-bottom: 1.5em;
+	}
+</style>

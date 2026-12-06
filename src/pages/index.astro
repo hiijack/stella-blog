@@ -1,20 +1,5 @@
 ---
-import { getCollection, render } from 'astro:content';
-import BlogPost from '../layouts/BlogPost.astro';
-
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
-
-const latestPost = posts[0];
-
-if (!latestPost) {
-	throw new Error('The homepage requires at least one blog post.');
-}
-
-const { Content } = await render(latestPost);
+import HomePage from '../components/HomePage.astro';
 ---
 
-<BlogPost {...latestPost.data} canonicalPath={`/blog/${latestPost.id}/`}>
-	<Content />
-</BlogPost>
+<HomePage locale="zh" />
